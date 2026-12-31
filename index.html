@@ -1,0 +1,175 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Universal Client</title>
+<style>
+*{box-sizing:border-box}
+body{
+ background:#080811;color:white;font-family:Arial;
+ margin:0;padding:20px;display:grid;place-items:center;
+ min-height:100vh
+}
+:root{--glow:#a855f7}
+.menu{
+ width:100%;max-width:430px;background:#121220;
+ border:2px solid var(--glow);border-radius:22px;
+ padding:18px;box-shadow:0 0 25px var(--glow);
+}
+.rgb{animation:rainbow 6s linear infinite}
+@keyframes rainbow{
+ 0%{--glow:#a855f7}
+ 25%{--glow:#00d9ff}
+ 50%{--glow:#ff36aa}
+ 75%{--glow:#30ff9b}
+ 100%{--glow:#a855f7}
+}
+h1{text-align:center;font-size:23px}
+.header{text-align:center;color:#aaa;font-size:12px}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin:18px 0}
+.tab{
+ flex:1;min-width:85px;padding:12px 5px;
+ border:0;border-radius:10px;background:#25253a;
+ color:white;font-weight:bold
+}
+.tab.active{background:var(--glow)}
+.page{display:none}
+.page.active{display:block}
+.item{
+ background:#202033;padding:14px;border-radius:12px;
+ margin:10px 0;display:flex;align-items:center;
+ justify-content:space-between;gap:12px
+}
+small{color:#aaa}
+.switch input{accent-color:var(--glow);width:20px;height:20px}
+input[type=range]{width:120px;accent-color:var(--glow)}
+input[type=color]{width:40px;height:35px;border:0;background:none}
+button{cursor:pointer}
+.action{
+ width:100%;padding:13px;margin:5px 0;
+ border:0;border-radius:10px;background:#292941;
+ color:white;font-weight:bold
+}
+.action:active{background:var(--glow)}
+.wheel{
+ width:250px;height:250px;max-width:100%;
+ margin:20px auto;border-radius:50%;
+ border:3px solid var(--glow);
+ display:grid;grid-template-columns:repeat(3,1fr);
+ place-items:center;background:#1c1c30;padding:10px
+}
+.emote{
+ width:65px;height:65px;border-radius:50%;
+ border:1px solid var(--glow);background:#30304b;
+ color:white;font-size:11px
+}
+#status{text-align:center;color:#aaa;font-size:12px}
+</style>
+</head>
+<body>
+<div class="menu rgb" id="menu">
+ <h1>🌈 UNIVERSAL CLIENT</h1>
+ <div class="header">QUEST 3S EDITION • V1.0</div>
+
+ <div class="tabs">
+  <button class="tab active" onclick="showPage('settings',this)">Settings</button>
+  <button class="tab" onclick="showPage('movement',this)">Movement</button>
+  <button class="tab" onclick="showPage('fun',this)">Fun</button>
+  <button class="tab" onclick="showPage('tricks',this)">Tricks</button>
+  <button class="tab" onclick="showPage('emotes',this)">Emotes</button>
+ </div>
+
+ <section class="page active" id="settings">
+  <h3>⚙️ Settings</h3>
+  <div class="item">Round Menu
+   <input type="checkbox" onchange="roundMenu(this.checked)">
+  </div>
+  <div class="item">Fly Speed
+   <input type="range" min="1" max="100" value="5"
+   oninput="document.getElementById('speed').textContent=this.value">
+  </div>
+  <p>Speed: <span id="speed">5</span></p>
+  <div class="item">Menu Color
+   <input type="color" value="#a855f7" onchange="setColor(this.value)">
+  </div>
+  <div class="item">RGB Menu
+   <input type="checkbox" checked onchange="toggleRGB(this.checked)">
+  </div>
+ </section>
+
+ <section class="page" id="movement">
+  <h3>🚀 Movement</h3>
+  <div id="movementList"></div>
+ </section>
+
+ <section class="page" id="fun">
+  <h3>🎉 Fun</h3>
+  <div id="funList"></div>
+ </section>
+
+ <section class="page" id="tricks">
+  <h3>⚡ Tricks</h3>
+  <div id="trickList"></div>
+ </section>
+
+ <section class="page" id="emotes">
+  <h3>🎭 Emote Wheel</h3>
+  <div class="wheel">
+   <button class="emote" onclick="emote('Dance')">💃<br>Dance</button>
+   <button class="emote" onclick="emote('Wave')">👋<br>Wave</button>
+   <button class="emote" onclick="emote('Laugh')">😂<br>Laugh</button>
+   <button class="emote" onclick="emote('Flex')">💪<br>Flex</button>
+   <button class="emote" onclick="emote('Default')">⭐<br>Default</button>
+   <button class="emote" onclick="emote('Cheer')">🎉<br>Cheer</button>
+   <button class="emote" onclick="emote('Spin')">🌀<br>Spin</button>
+   <button class="emote" onclick="emote('Sit')">🪑<br>Sit</button>
+   <button class="emote" onclick="emote('Point')">👉<br>Point</button>
+  </div>
+ </section>
+
+ <p id="status">CLIENT READY • UI PROTOTYPE</p>
+</div>
+
+<script>
+function showPage(id,button){
+ document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+ document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+ document.getElementById(id).classList.add('active');
+ button.classList.add('active');
+}
+function setColor(color){
+ document.documentElement.style.setProperty('--glow',color);
+}
+function toggleRGB(on){
+ document.getElementById('menu').classList.toggle('rgb',on);
+}
+function roundMenu(on){
+ document.getElementById('menu').style.borderRadius=on?'50px':'22px';
+}
+function makeItems(id,names){
+ const parent=document.getElementById(id);
+ names.forEach(name=>{
+  const row=document.createElement('div');
+  row.className='item';
+  const label=document.createElement('span');
+  label.textContent=name;
+  const toggle=document.createElement('input');
+  toggle.type='checkbox';
+  toggle.addEventListener('change',()=>{
+   document.getElementById('status').textContent=
+    name+(toggle.checked?' ENABLED':' DISABLED')+' • DEMO';
+  });
+  row.append(label,toggle);
+  parent.appendChild(row);
+ });
+}
+makeItems('movement',['Fly','Long Arms','0 Gravity','Up & Down','Left & Right','Pull']);
+makeItems('fun',['Backflip','Frontflip','Cartwheel']);
+makeItems('trickList',['Drill','Screw','Slide','Jump','Spin','Dash','Bounce']);
+function emote(name){
+ document.getElementById('status').textContent='Selected emote: '+name+' • DEMO';
+}
+</script>
+</body>
+</html>
