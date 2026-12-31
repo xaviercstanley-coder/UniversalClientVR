@@ -394,6 +394,149 @@ function setColor(color) {
   notify('Menu color changed!');
 }
 </script>
+<div id="floatTools">
+  <button onclick="floatLock()">🔒 Lock / Unlock</button>
+  <button onclick="floatRotate(-15)">↶ Rotate</button>
+  <button onclick="floatRotate(15)">↷ Rotate</button>
+  <button onclick="floatResize(-10)">− Size</button>
+  <button onclick="floatResize(10)">+ Size</button>
+  <button onclick="floatReset()">↩ Reset</button>
+  <label>
+    Color
+    <input type="color" value="#8b35ff"
+      onchange="floatColor(this.value)">
+  </label>
+</div>
 
+<div id="floatStatus">FLOAT CONTROLS READY</div>
+  <style>
+#floatTools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
+  padding: 12px;
+  background: #171326;
+  border: 1px solid #8b35ff;
+  border-radius: 14px;
+}
+
+#floatTools button {
+  background: #251442;
+  border: 1px solid #994cff;
+  color: white;
+  padding: 12px;
+  border-radius: 10px;
+  font-weight: bold;
+}
+
+#floatTools input {
+  width: 45px;
+  height: 35px;
+}
+
+#floatStatus {
+  color: #c69aff;
+  font-size: 12px;
+  margin-top: 10px;
+  text-align: center;
+}
+   <script>
+let floatRotation = 0;
+let floatScale = 1;
+let floatLocked = false;
+
+const floatMenu = document.querySelector('.menu');
+
+function floatUpdate() {
+  floatMenu.style.transform =
+    `rotate(${floatRotation}deg) scale(${floatScale})`;
+}
+
+function floatLock() {
+  floatLocked = !floatLocked;
+  document.getElementById('floatStatus').textContent =
+    floatLocked ? 'POSITION LOCKED' : 'POSITION UNLOCKED';
+}
+
+function floatRotate(amount) {
+  floatRotation += amount;
+  floatUpdate();
+}
+
+function floatResize(amount) {
+  floatScale = Math.max(0.65,
+    Math.min(1.3, floatScale + amount / 100));
+  floatUpdate();
+}
+
+function floatColor(color) {
+  floatMenu.style.boxShadow = `0 0 35px ${color}88`;
+  floatMenu.style.borderColor = color;
+  document.getElementById('floatStatus').textContent =
+    'MENU COLOR UPDATED';
+}
+
+function floatReset() {
+  floatRotation = 0;
+  floatScale = 1;
+  floatLocked = false;
+  floatMenu.style.left = '';
+  floatMenu.style.top = '';
+  floatMenu.style.position = '';
+  floatUpdate();
+
+  document.getElementById('floatStatus').textContent =
+    'MENU RESET';
+}
+  <script>
+let floatDragging = false;
+let floatStartX = 0;
+let floatStartY = 0;
+let floatLeft = 0;
+let floatTop = 0;
+
+floatMenu.style.touchAction = 'none';
+floatMenu.style.cursor = 'grab';
+
+floatMenu.addEventListener('pointerdown', event => {
+  if (floatLocked) return;
+  if (event.target.closest('button, input')) return;
+
+  floatDragging = true;
+  floatMenu.setPointerCapture(event.pointerId);
+
+  const rect = floatMenu.getBoundingClientRect();
+
+  floatStartX = event.clientX;
+  floatStartY = event.clientY;
+  floatLeft = rect.left;
+  floatTop = rect.top;
+
+  floatMenu.style.position = 'fixed';
+  floatMenu.style.left = rect.left + 'px';
+  floatMenu.style.top = rect.top + 'px';
+  floatMenu.style.width = rect.width + 'px';
+});
+
+floatMenu.addEventListener('pointermove', event => {
+  if (!floatDragging || floatLocked) return;
+
+  floatMenu.style.left =
+    (floatLeft + event.clientX - floatStartX) + 'px';
+
+  floatMenu.style.top =
+    (floatTop + event.clientY - floatStartY) + 'px';
+});
+
+function floatStop() {
+  floatDragging = false;
+}
+
+floatMenu.addEventListener('pointerup', floatStop);
+floatMenu.addEventListener('pointercancel', floatStop);
+</script>
+</script> 
+</style>
 </body>
 </html>
