@@ -444,10 +444,8 @@ function setColor(color) {
    <script>
 let floatRotation = 0;
 let floatScale = 1;
-let floatLocked = false;
-
-const floatMenu = document.querySelector('.menu');
-
+let floatLocked = false
+const floatMenu = document.querySelector('.menu') || document.getElementById('menu');
 function floatUpdate() {
   floatMenu.style.transform =
     `rotate(${floatRotation}deg) scale(${floatScale})`;
